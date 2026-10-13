@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IkuToys Event v1",
+  "type": "object",
+  "required": ["id", "type", "schema_version", "correlation_id", "occurred_at", "data"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "type": {"enum": ["order.created", "stock.reserved", "stock.rejected", "payment.completed", "payment.failed", "stock.confirmed", "stock.released", "order.completed"]},
+    "schema_version": {"const": 1},
+    "correlation_id": {"type": "string", "maxLength": 64},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "data": {"type": "object", "required": ["order_id"], "properties": {"order_id": {"type": "string", "format": "uuid"}, "items": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["product_id", "quantity"], "properties": {"product_id": {"type": "integer", "minimum": 1}, "quantity": {"type": "integer", "minimum": 1}}}}}}
+  }
+}

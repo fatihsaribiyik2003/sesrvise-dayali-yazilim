@@ -1,0 +1,447 @@
+newman
+
+IkuToys Microservices
+
+❏ user
+↳ v1 POST auth/register
+  POST http://gateway/api/v1/auth/register [422 Unprocessable Content, 784B, 69ms]
+  ✓  Exact contract status 422
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST auth/login
+  POST http://gateway/api/v1/auth/login [422 Unprocessable Content, 784B, 13ms]
+  ✓  Exact contract status 422
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST auth/refresh
+  POST http://gateway/api/v1/auth/refresh [401 Unauthorized, 709B, 14ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST auth/logout
+  POST http://gateway/api/v1/auth/logout [401 Unauthorized, 626B, 15ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET auth/me
+  GET http://gateway/api/v1/auth/me [401 Unauthorized, 626B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET users
+  GET http://gateway/api/v1/users [401 Unauthorized, 545B, 15ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET users/{id}
+  GET http://gateway/api/v1/users/1 [401 Unauthorized, 545B, 11ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST users
+  POST http://gateway/api/v1/users [401 Unauthorized, 545B, 21ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 DELETE users/{id}
+  DELETE http://gateway/api/v1/users/1 [401 Unauthorized, 545B, 14ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 PATCH users/{id}
+  PATCH http://gateway/api/v1/users/1 [401 Unauthorized, 545B, 11ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 PUT users/{id}/role
+  PUT http://gateway/api/v1/users/1/role [401 Unauthorized, 545B, 11ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST auth/register
+  POST http://gateway/api/v2/auth/register [422 Unprocessable Content, 784B, 15ms]
+  ✓  Exact contract status 422
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST auth/login
+  POST http://gateway/api/v2/auth/login [422 Unprocessable Content, 784B, 12ms]
+  ✓  Exact contract status 422
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST auth/refresh
+  POST http://gateway/api/v2/auth/refresh [401 Unauthorized, 728B, 12ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST auth/logout
+  POST http://gateway/api/v2/auth/logout [401 Unauthorized, 626B, 26ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET auth/me
+  GET http://gateway/api/v2/auth/me [401 Unauthorized, 626B, 24ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET users
+  GET http://gateway/api/v2/users [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET users/{id}
+  GET http://gateway/api/v2/users/1 [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST users
+  POST http://gateway/api/v2/users [401 Unauthorized, 545B, 11ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 DELETE users/{id}
+  DELETE http://gateway/api/v2/users/1 [401 Unauthorized, 545B, 12ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 PATCH users/{id}
+  PATCH http://gateway/api/v2/users/1 [401 Unauthorized, 545B, 10ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 PUT users/{id}/role
+  PUT http://gateway/api/v2/users/1/role [401 Unauthorized, 545B, 10ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+❏ product
+↳ v1 GET products
+  GET http://gateway/api/v1/products [200 OK, 11.6kB, 51ms]
+  ✓  Exact contract status 200
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET products/{product}
+  GET http://gateway/api/v1/products/1 [200 OK, 1.19kB, 21ms]
+  ✓  Exact contract status 200
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET products/by-slug/{slug}
+  GET http://gateway/api/v1/products/by-slug/demo-bear [200 OK, 1.19kB, 19ms]
+  ✓  Exact contract status 200
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET products/admin/list
+  GET http://gateway/api/v1/products/admin/list [401 Unauthorized, 545B, 11ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET categories/admin/list
+  GET http://gateway/api/v1/categories/admin/list [401 Unauthorized, 545B, 14ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST products
+  POST http://gateway/api/v1/products [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 PATCH products/{product}
+  PATCH http://gateway/api/v1/products/1 [401 Unauthorized, 545B, 20ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 DELETE products/{product}
+  DELETE http://gateway/api/v1/products/1 [401 Unauthorized, 545B, 10ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET categories
+  GET http://gateway/api/v1/categories [200 OK, 3.2kB, 16ms]
+  ✓  Exact contract status 200
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST categories
+  POST http://gateway/api/v1/categories [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 PATCH categories/{category}
+  PATCH http://gateway/api/v1/categories/1 [401 Unauthorized, 545B, 11ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 DELETE categories/{category}
+  DELETE http://gateway/api/v1/categories/1 [401 Unauthorized, 545B, 11ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET products
+  GET http://gateway/api/v2/products [200 OK, 11kB, 23ms]
+  ✓  Exact contract status 200
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET products/{product}
+  GET http://gateway/api/v2/products/1 [200 OK, 1.19kB, 16ms]
+  ✓  Exact contract status 200
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET products/by-slug/{slug}
+  GET http://gateway/api/v2/products/by-slug/demo-bear [200 OK, 1.19kB, 16ms]
+  ✓  Exact contract status 200
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET products/admin/list
+  GET http://gateway/api/v2/products/admin/list [401 Unauthorized, 545B, 10ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET categories/admin/list
+  GET http://gateway/api/v2/categories/admin/list [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST products
+  POST http://gateway/api/v2/products [401 Unauthorized, 545B, 7ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 PATCH products/{product}
+  PATCH http://gateway/api/v2/products/1 [401 Unauthorized, 545B, 10ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 DELETE products/{product}
+  DELETE http://gateway/api/v2/products/1 [401 Unauthorized, 545B, 7ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET categories
+  GET http://gateway/api/v2/categories [200 OK, 3.2kB, 16ms]
+  ✓  Exact contract status 200
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST categories
+  POST http://gateway/api/v2/categories [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 PATCH categories/{category}
+  PATCH http://gateway/api/v2/categories/1 [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 DELETE categories/{category}
+  DELETE http://gateway/api/v2/categories/1 [401 Unauthorized, 545B, 10ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+❏ order
+↳ v1 GET cart
+  GET http://gateway/api/v1/cart [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 PUT cart
+  PUT http://gateway/api/v1/cart [401 Unauthorized, 545B, 13ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 DELETE cart/{productId}
+  DELETE http://gateway/api/v1/cart/1 [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST checkout
+  POST http://gateway/api/v1/checkout [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST orders
+  POST http://gateway/api/v1/orders [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET orders
+  GET http://gateway/api/v1/orders [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 GET orders/{order}
+  GET http://gateway/api/v1/orders/1 [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST orders/{order}/payment
+  POST http://gateway/api/v1/orders/1/payment [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 POST orders/{order}/cancel
+  POST http://gateway/api/v1/orders/1/cancel [401 Unauthorized, 545B, 19ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v1 PATCH orders/{order}/status
+  PATCH http://gateway/api/v1/orders/1/status [401 Unauthorized, 545B, 12ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET cart
+  GET http://gateway/api/v2/cart [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 PUT cart
+  PUT http://gateway/api/v2/cart [401 Unauthorized, 545B, 7ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 DELETE cart/{productId}
+  DELETE http://gateway/api/v2/cart/1 [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST checkout
+  POST http://gateway/api/v2/checkout [401 Unauthorized, 545B, 11ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST orders
+  POST http://gateway/api/v2/orders [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET orders
+  GET http://gateway/api/v2/orders [401 Unauthorized, 545B, 7ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 GET orders/{order}
+  GET http://gateway/api/v2/orders/1 [401 Unauthorized, 545B, 8ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST orders/{order}/payment
+  POST http://gateway/api/v2/orders/1/payment [401 Unauthorized, 545B, 10ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 POST orders/{order}/cancel
+  POST http://gateway/api/v2/orders/1/cancel [401 Unauthorized, 545B, 7ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ v2 PATCH orders/{order}/status
+  PATCH http://gateway/api/v2/orders/1/status [401 Unauthorized, 545B, 9ms]
+  ✓  Exact contract status 401
+  ✓  JSON response
+  ✓  Correlation ID present
+
+↳ Unknown callback token cannot change payment
+  POST http://gateway/api/payment/callback [404 Not Found, 732B, 77ms]
+  ✓  Unknown provider token rejected
+
+❏ Gateway and API documentation
+↳ /health
+  GET http://gateway/health [200 OK, 541B, 2ms]
+  ✓  Available
+  ✓  JSON
+
+↳ /api/docs/user
+  GET http://gateway/api/docs/user [200 OK, 57.55kB, 19ms]
+  ✓  Available
+  ✓  JSON
+
+↳ /api/docs/product
+  GET http://gateway/api/docs/product [200 OK, 66.07kB, 19ms]
+  ✓  Available
+  ✓  JSON
+
+↳ /api/docs/order
+  GET http://gateway/api/docs/order [200 OK, 55.61kB, 20ms]
+  ✓  Available
+  ✓  JSON
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               71 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               71 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │              207 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 13s                                       │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 208.14kB (approx)                        │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 14ms [min: 2ms, max: 77ms, s.d.: 11ms] │
+└───────────────────────────────────────────────────────────────┘

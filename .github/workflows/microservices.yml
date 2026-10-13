@@ -1,0 +1,44 @@
+name: Microservices
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [user-service, product-service, order-service]
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, pdo_mysql, bcmath, sockets, intl, gd
+          tools: composer:v2
+      - run: composer install --prefer-dist --no-interaction
+      - run: touch .env
+      - run: php artisan test
+      - run: find app routes database config -name '*.php' -print0 | xargs -0 -n1 php -l
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/init-microservices-env.py --port 8088
+      - run: docker compose --env-file .env.microservices -f compose.microservices.yaml up -d --build --wait --wait-timeout 240
+      - run: python3 scripts/integration-test.py
+      - run: |
+          for service in user-service product-service order-service; do
+            docker compose --env-file .env.microservices -f compose.microservices.yaml exec -T "$service" php < scripts/check-database-isolation.php
+          done
+      - run: docker run --rm --network ikutoys-microservices_services -v "$PWD/docs:/etc/newman:ro" postman/newman:alpine run /etc/newman/postman-collection.json --env-var baseUrl=http://gateway --delay-request 150
+      - if: always()
+        run: docker compose --env-file .env.microservices -f compose.microservices.yaml logs --no-color > integration-containers.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-evidence
+          path: |
+            docs/runtime-evidence.json
+            integration-containers.log

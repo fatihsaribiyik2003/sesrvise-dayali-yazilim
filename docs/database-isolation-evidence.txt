@@ -1,0 +1,10 @@
+13 October 2026 — read-only application credential checks
+PASS: user_db is accessible to its owner
+PASS: user_db account denied access to product_db
+PASS: user_db account denied access to order_db
+PASS: product_db is accessible to its owner
+PASS: product_db account denied access to user_db
+PASS: product_db account denied access to order_db
+PASS: order_db is accessible to its owner
+PASS: order_db account denied access to user_db
+PASS: order_db account denied access to product_db

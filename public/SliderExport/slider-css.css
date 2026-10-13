@@ -1,0 +1,9 @@
+﻿@layer components {
+    .scene-3d { perspective: 1500px; }
+    .slider-3d-container { transform-style: preserve-3d; transform: rotateY(-20deg) rotateX(5deg) translateX(3vw); transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .slide-wrapper { position: absolute; width: 90%; transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1); transform-style: preserve-3d; backface-visibility: hidden; }
+    @media (min-width: 1024px) { .slide-wrapper { width: 650px; } }
+    .levitate-content { box-shadow: -20px 30px 50px -20px rgba(0, 0, 0, 0.6); transition: box-shadow 0.5s ease; }
+    [x-cloak] { display: none !important; }
+    .page-wrapper { transition: transform 1000ms cubic-bezier(0.7, 0, 0.3, 1); height: 200%; width: 100%; } 
+}

@@ -1,0 +1,70 @@
+@import "../../vendor/livewire/flux/dist/flux.css";
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source "../../vendor/livewire/flux-pro/stubs/**/*.blade.php";
+@source "../../vendor/livewire/flux/stubs/**/*.blade.php";
+@source "../views/**/*.blade.php";
+@source "../../app/**/*.php";
+@theme {
+  --color-corp-red: #af040b;
+  --color-corp-blue-dark: #01398d;
+  --color-corp-blue-light: #27a4d9;
+  
+  --font-sans: "Crimson Text", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Crimson Text", ui-serif, Georgia, serif;
+
+  --animate-fadein: fadeIn 0.8s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@layer components {
+    .scene-3d { perspective: 1500px; }
+    .slider-3d-container { transform-style: preserve-3d; transform: rotateY(-20deg) rotateX(5deg) translateX(3vw); transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .slide-wrapper { position: absolute; width: 90%; transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1); transform-style: preserve-3d; backface-visibility: hidden; }
+    @media (min-width: 1024px) { .slide-wrapper { width: 650px; } }
+    .levitate-content { box-shadow: -20px 30px 50px -20px rgba(0, 0, 0, 0.6); transition: box-shadow 0.5s ease; }
+    [x-cloak] { display: none !important; }
+    .page-wrapper { transition: transform 1000ms cubic-bezier(0.7, 0, 0.3, 1); height: 200%; width: 100%; } 
+    
+    .cabaret-slides-fig {
+        transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1),
+                    opacity 0.6s ease-out,
+                    z-index 0.3s ease-in-out;
+    }
+
+    .nav-load-animation {
+        animation: fadeInUp 0.8s ease-out 0.5s;
+        animation-fill-mode: backwards;
+    }
+
+    .animate-scroll {
+        animation: scroll 30s linear infinite;
+    }
+
+    .site-bg-grid {
+        background-color: #fdfdfd;
+        background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23911c27' fill-opacity='0.05'%3E%3C!-- Bear --%3E%3Ccircle cx='20' cy='20' r='3' /%3E%3Ccircle cx='17' cy='17' r='2' /%3E%3Ccircle cx='23' cy='17' r='2' /%3E%3C!-- Heart --%3E%3Cpath d='M56,58 a2,2 0 0,1 4,0 a2,2 0 0,1 4,0 q0,3 -4,6 q-4,-3 -4,-6 z' /%3E%3C!-- Star --%3E%3Cpath d='M60,18 l1.5,3.5 h4 l-3.5,2.5 l1.5,4 l-3.5,-2.5 l-3.5,2.5 l1.5,-4 l-3.5,-2.5 h4 z' /%3E%3C!-- Dot --%3E%3Ccircle cx='20' cy='60' r='1.5' /%3E%3Ccircle cx='40' cy='40' r='1' /%3E%3C/g%3E%3C/svg%3E");
+        background-size: 80px 80px;
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 30px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(-248px * 6)); }
+}
+

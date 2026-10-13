@@ -1,0 +1,9 @@
+{
+  "title": "IkuToys Service Logs",
+  "uid": "ikutoys-service-logs",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {"from": "now-1h", "to": "now"},
+  "templating": {"list": [{"name": "correlation", "type": "textbox", "label": "Correlation ID", "current": {"text": "", "value": ""}}]},
+  "panels": [{"id": 1, "title": "Logs by correlation ID", "type": "logs", "gridPos": {"x": 0, "y": 0, "w": 24, "h": 18}, "datasource": {"type": "loki", "uid": "ikutoys-loki"}, "targets": [{"refId": "A", "expr": "{service=~\".+\"} |= \"$correlation\""}]}]
+}

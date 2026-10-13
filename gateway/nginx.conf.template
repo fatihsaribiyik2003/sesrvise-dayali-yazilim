@@ -1,0 +1,109 @@
+worker_processes auto;
+events { worker_connections 1024; }
+http {
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    include /etc/nginx/mime.types;
+    log_format json escape=json '{"time":"$time_iso8601","correlation_id":"$correlation_id","method":"$request_method","uri":"$uri","status":$status,"request_time":$request_time}';
+    access_log /dev/stdout json;
+    error_log /dev/stderr warn;
+    map $http_x_correlation_id $correlation_id {
+        default $request_id;
+        '~^[A-Za-z0-9_-]{1,64}$' $http_x_correlation_id;
+    }
+    map $http_origin $cors_origin {
+        default "";
+        "${FRONTEND_ORIGIN}" $http_origin;
+    }
+    upstream user_service { zone user 64k; server user-service:80 resolve; }
+    upstream product_service { zone product 64k; server product-service:80 resolve; }
+    upstream order_service { zone orders 64k; server order-service:80 resolve; }
+    upstream frontend { zone frontend 64k; server frontend:80 resolve; }
+    upstream content_service { zone content 64k; server content-service:80 resolve; }
+    limit_req_zone $binary_remote_addr zone=api:10m rate=30r/s;
+    server {
+        listen 80;
+        client_max_body_size 10m;
+        limit_req_status 429;
+        add_header X-Correlation-ID $correlation_id always;
+        add_header Access-Control-Allow-Origin $cors_origin always;
+        add_header Vary Origin always;
+        add_header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Authorization, Content-Type, Accept, X-Correlation-ID, X-Idempotency-Key" always;
+        add_header Access-Control-Expose-Headers "X-Correlation-ID" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        if ($request_method = OPTIONS) { return 204; }
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Correlation-ID $correlation_id;
+        proxy_set_header Authorization $http_authorization;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 30s;
+        proxy_hide_header Access-Control-Allow-Origin;
+        proxy_hide_header X-Correlation-ID;
+        error_page 401 = @unauthenticated;
+        error_page 500 502 503 504 = @unavailable;
+        error_page 429 = @limited;
+        location @limited { default_type application/json; return 429 '{"message":"Too many requests"}'; }
+        location @unavailable { default_type application/json; return 503 '{"message":"Service temporarily unavailable"}'; }
+        location @unauthenticated { default_type application/json; return 401 '{"message":"Unauthenticated"}'; }
+        location = /_validate {
+            internal;
+            proxy_pass http://user_service/api/internal/validate;
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_set_header Accept application/json;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header X-Service-Key "${INTERNAL_API_TOKEN}";
+            proxy_set_header X-Correlation-ID $correlation_id;
+        }
+        location ~ ^/api/v[12]/auth(/|$) {
+            limit_req zone=api burst=10 nodelay;
+            proxy_pass http://user_service;
+        }
+        location ~ ^/api/v[12]/users(/|$) {
+            auth_request /_validate;
+            limit_req zone=api burst=20 nodelay;
+            proxy_pass http://user_service;
+        }
+        location ~ ^/api/v[12]/(products|categories)/admin/ {
+            auth_request /_validate;
+            proxy_pass http://product_service;
+        }
+        location ~ ^/api/v[12]/(products|categories)(/|$) {
+            error_page 418 = @public_catalog;
+            error_page 401 = @unauthenticated;
+            error_page 500 502 503 504 = @unavailable;
+            error_page 429 = @limited;
+            if ($request_method ~ ^(GET|HEAD)$) { return 418; }
+            auth_request /_validate;
+            limit_req zone=api burst=20 nodelay;
+            proxy_pass http://product_service;
+        }
+        location @public_catalog {
+            limit_req zone=api burst=40 nodelay;
+            proxy_pass http://product_service;
+        }
+        location ~ ^/api/v[12]/(orders|cart|checkout)(/|$) {
+            auth_request /_validate;
+            limit_req zone=api burst=20 nodelay;
+            proxy_pass http://order_service;
+        }
+        location = /api/payment/callback { proxy_pass http://order_service; }
+        location = /api/docs/user { proxy_pass http://user_service/api/documentation; }
+        location = /api/docs/product { proxy_pass http://product_service/api/documentation; }
+        location = /api/docs/order { proxy_pass http://order_service/api/documentation; }
+        location /api/ { default_type application/json; return 404 '{"message":"Unknown API route"}'; }
+        location = /health { default_type application/json; return 200 '{"status":"ok"}'; }
+        location = /dev-login { return 404; }
+        # Optional preserved CMS. Its middleware blocks retired commerce components.
+        location = /livewire/update { proxy_pass http://content_service; }
+        location ~ ^/(hakkimizda|basvur|universiteler|sss|yonetim-kurulu|tanitimlarimiz|urun-tanitimi|build|livewire|filament|flux)(/|$) { proxy_pass http://content_service; }
+        location ~ ^/(login|logout|forgot-password|reset-password|two-factor-challenge)(/|$) { proxy_pass http://content_service; }
+        location ~ ^/admin/(applications|slides|universities|settings|faqs|testimonials|designs|contacts)(/|$) { proxy_pass http://content_service; }
+        location = /odeme/iyzico/callback { return 410; }
+        location / { proxy_pass http://frontend; }
+    }
+}

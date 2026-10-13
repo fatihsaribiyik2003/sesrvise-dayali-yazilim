@@ -1,0 +1,20 @@
+{
+  "correlation_id": "smoke-0615261186d0",
+  "checks": [
+    "JWT, ownership role, validation, API v1/v2, correlation",
+    "success Saga, actual event duplicate and idempotent checkout",
+    "failure Saga, actual event duplicate and idempotent checkout",
+    "Cancellation compensation safe to repeat",
+    "Insufficient stock rejected without decrement",
+    "Public catalog works during identity outage; protected operation fails closed",
+    "Broker outage: checkout transaction and outbox retained",
+    "Broker recovery replays outbox and completes compensation",
+    "Concurrent MySQL stock reservations: last unit sold once",
+    "Malformed message without metadata goes to DLQ; consumer survives",
+    "Transient message retries bounded to five attempts then DLQ",
+    "Product independently restarted; identity remains usable",
+    "Fresh gateway serves catalog and identity while order API is offline"
+  ],
+  "payment_provider": "simulated local result; no iyzico charge",
+  "serverless": "AWS Lambda RIE local runtime; not AWS deployment"
+}
