@@ -7,7 +7,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['admin', 'customer'] as $role) {
+        foreach (['admin', 'superAdmin', 'customer'] as $role) {
             Role::findOrCreate($role, 'api');
         }
         if ($password = env('ADMIN_PASSWORD')) {

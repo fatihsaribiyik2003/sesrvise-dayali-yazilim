@@ -12,7 +12,7 @@ class IyzicoPayment
         $address=['address'=>$shipping['address'],'contactName'=>$shipping['name'],'city'=>$shipping['city'],'country'=>'Turkey'];
         return $this->post('/payment/iyzipos/checkoutform/initialize/auth/ecom',[
             'locale'=>'tr','conversationId'=>$order->id,'basketId'=>$order->id,'price'=>$order->total_amount,
-            'paidPrice'=>$order->total_amount,'currency'=>'TRY','paymentGroup'=>'PRODUCT','forceThreeDS'=>true,
+            'paidPrice'=>$order->total_amount,'currency'=>'TRY','paymentGroup'=>'PRODUCT','forceThreeDS'=>1,
             'callbackUrl'=>config('services.iyzico.callback_url'),'enabledInstallments'=>[1],
             'buyer'=>['id'=>(string)$order->user_id,'name'=>implode(' ',$names)?:$surname,'surname'=>$surname,
                 'email'=>$shipping['email'],'gsmNumber'=>$shipping['phone'],'identityNumber'=>$identityNumber,

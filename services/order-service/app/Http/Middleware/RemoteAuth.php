@@ -9,7 +9,7 @@ class RemoteAuth
     {
         if (!$request->bearerToken()) return response()->json(['message'=>'Unauthenticated'],401);
         if ($user = $request->attributes->get('identity')) {
-            if ($role && !in_array($role, $user['roles'] ?? [], true)) return response()->json(['message'=>'Forbidden'],403);
+            if ($role && !$this->allows($user, $role)) return response()->json(['message'=>'Forbidden'],403);
             return $next($request);
         }
         try {
@@ -22,8 +22,14 @@ class RemoteAuth
         if ($response->status() === 401) return response()->json(['message'=>'Unauthenticated'],401);
         if (!$response->successful()) return response()->json(['message'=>'Identity service unavailable'],503);
         $user = $response->json('data');
-        if ($role && !in_array($role, $user['roles'] ?? [], true)) return response()->json(['message'=>'Forbidden'],403);
+        if ($role && !$this->allows($user, $role)) return response()->json(['message'=>'Forbidden'],403);
         $request->attributes->set('identity',$user);
         return $next($request);
+    }
+    private function allows(array $user, string $role): bool
+    {
+        $roles = $user['roles'] ?? [];
+        if ($role === 'admin') return in_array('admin', $roles, true) || in_array('superAdmin', $roles, true);
+        return in_array($role, $roles, true);
     }
 }

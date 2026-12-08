@@ -5,9 +5,9 @@ class PaymentVerifier
 {
     public function result(Order $order,array $result): ?bool
     {
-        if(($result['status']??'')!=='success' || ($result['conversationId']??'')!==$order->id || (string)($result['basketId']??'')!==$order->id)return null;
-        if(($result['paymentStatus']??'')==='FAILURE')return false;
-        if(($result['paymentStatus']??'')!=='SUCCESS')return null;
+        if(($result['conversationId']??'')!==$order->id || (string)($result['basketId']??'')!==$order->id)return null;
+        if(($result['paymentStatus']??'')==='FAILURE' && in_array(($result['status']??''),['success','failure'],true))return false;
+        if(($result['status']??'')!=='success' || ($result['paymentStatus']??'')!=='SUCCESS')return null;
         $expected=$this->cents($order->total_amount);
         if(($result['currency']??'')!=='TRY' || $this->cents($result['price']??'')!==$expected
             || $this->cents($result['paidPrice']??'')!==$expected || (int)($result['fraudStatus']??0)!==1 || empty($result['paymentId']))return null;

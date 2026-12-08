@@ -35,7 +35,7 @@ class OrderController extends Controller
     public function index(Request $r)
     {
         $r->validate(['per_page'=>'sometimes|integer|min:1|max:100']);$identity=$r->attributes->get('identity');
-        return response()->json(Order::with('items')->when(!in_array('admin',$identity['roles'],true),fn($q)=>$q->where('user_id',$identity['id']))->latest()->paginate($r->integer('per_page',15)));
+        return response()->json(Order::with('items')->when(!in_array('admin',$identity['roles'],true) && !in_array('superAdmin',$identity['roles'],true),fn($q)=>$q->where('user_id',$identity['id']))->latest()->paginate($r->integer('per_page',15)));
     }
     public function show(Request $r,string $version,Order $order)
     {

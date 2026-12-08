@@ -17,12 +17,12 @@ foreach (['v1' => AuthController::class, 'v2' => V2AuthController::class] as $ve
         Route::middleware('auth:api')->group(function () use ($controller) {
             Route::post('/auth/logout', [$controller, 'logout']);
             Route::get('/auth/me', [$controller, 'me']);
-            Route::get('/users', [UserController::class, 'index'])->middleware('role:admin,api');
-            Route::post('/users', [UserController::class, 'store'])->middleware('role:admin,api');
-            Route::delete('/users/{id}', [UserController::class, 'destroy'])->whereNumber('id')->middleware('role:admin,api');
+            Route::get('/users', [UserController::class, 'index'])->middleware('role:admin|superAdmin,api');
+            Route::post('/users', [UserController::class, 'store'])->middleware('role:admin|superAdmin,api');
+            Route::delete('/users/{id}', [UserController::class, 'destroy'])->whereNumber('id')->middleware('role:admin|superAdmin,api');
             Route::get('/users/{id}', [UserController::class, 'show'])->whereNumber('id');
             Route::patch('/users/{id}', [UserController::class, 'update'])->whereNumber('id');
-            Route::put('/users/{id}/role', [UserController::class, 'updateRole'])->whereNumber('id')->middleware('role:admin,api');
+            Route::put('/users/{id}/role', [UserController::class, 'updateRole'])->whereNumber('id')->middleware('role:admin|superAdmin,api');
         });
     });
 }

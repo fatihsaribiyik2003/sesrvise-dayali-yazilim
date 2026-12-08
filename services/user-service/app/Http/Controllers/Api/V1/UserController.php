@@ -48,7 +48,7 @@ class UserController extends Controller
         $authUser = auth('api')->user();
 
         // Users can only see their own profile unless admin
-        if ($authUser->id !== $id && !$authUser->hasRole('admin')) {
+        if ($authUser->id !== $id && !$authUser->hasAnyRole(['admin', 'superAdmin'])) {
             return response()->json(['message' => 'Yetkisiz erişim.'], 403);
         }
 
@@ -73,7 +73,7 @@ class UserController extends Controller
     {
         $authUser = auth('api')->user();
 
-        if ($authUser->id !== $id && !$authUser->hasRole('admin')) {
+        if ($authUser->id !== $id && !$authUser->hasAnyRole(['admin', 'superAdmin'])) {
             return response()->json(['message' => 'Yetkisiz erişim.'], 403);
         }
 
@@ -106,14 +106,14 @@ class UserController extends Controller
      */
     public function updateRole(Request $request, int $id,\App\Services\UserAdministration $administration): JsonResponse
     {
-        $validated = $request->validate(['role' => 'required|in:admin,customer']);
-        $user = $administration->changeRole($id,$validated['role']);
+        $validated = $request->validate(['role' => 'required|in:admin,superAdmin,customer']);
+        $user = $administration->changeRole($id,$validated['role'],auth('api')->user());
         return response()->json(['data' => ['id' => $user->id, 'roles' => $user->getRoleNames()]]);
     }
     public function store(Request $request): JsonResponse
     {
         $data=$request->validate(['name'=>'required|string|max:255','email'=>'required|email|max:255|unique:users,email',
-            'password'=>'required|string|min:8|confirmed','phone'=>'nullable|string|max:20','role'=>'required|in:admin,customer']);
+            'password'=>'required|string|min:8|confirmed','phone'=>'nullable|string|max:20','role'=>'required|in:admin,superAdmin,customer']);
         $user=\Illuminate\Support\Facades\DB::transaction(function()use($data){
             $user=User::create(collect($data)->except(['role','password_confirmation'])->all());$user->assignRole($data['role']);return $user;
         });
@@ -121,7 +121,7 @@ class UserController extends Controller
     }
     public function destroy(int $id,\App\Services\UserAdministration $administration): \Illuminate\Http\Response
     {
-        $administration->disable($id);return response()->noContent();
+        $administration->disable($id,auth('api')->user());return response()->noContent();
     }
 
     public function validateToken(Request $request): JsonResponse

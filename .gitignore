@@ -9,6 +9,10 @@
 .env.backup
 .env.production
 .env.microservices
+/BASLANGIC_REHBERI.md
+/CALISTIRMA_REHBERI.md
+/KURULUM_REHBERI.md
+/proje_durum_analizi.md
 /tmp/
 /database/*.sql
 /.phpunit.result.cache

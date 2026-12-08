@@ -33,12 +33,20 @@ class PaymentController extends Controller
     {
         $r->validate(['token'=>'required|string|max:255']);
         $order=Order::where('payment_token',$r->input('token'))->firstOrFail();
-        if(in_array($order->status,['completed','shipped','delivered','compensated','confirming','compensating'],true))return response()->json(['status'=>$order->status]);
+        if(in_array($order->status,['completed','shipped','delivered','compensated','confirming','compensating'],true)){
+            if(str_contains((string)$r->header('Accept'),'text/html'))return redirect('/?payment_status='.urlencode($order->status).'&order_id='.urlencode($order->id),303);
+            return response()->json(['status'=>$order->status]);
+        }
         $result=$payment->retrieve($order);
         // Callback fields are never accepted as proof of payment; trust only the provider lookup.
         $success=app(\App\Services\PaymentVerifier::class)->result($order,$result);
-        abort_if($success===null,503,'Provider result unresolved; reconciliation required');
+        if($success===null){
+            if(str_contains((string)$r->header('Accept'),'text/html'))return redirect('/?payment_status=unresolved&order_id='.urlencode($order->id),303);
+            abort(503,'Provider result unresolved; reconciliation required');
+        }
         $saga->paymentResult($order->id,$success,$result['paymentId']??null);
-        return response()->json(['status'=>$order->fresh()->status]);
+        $status=$order->fresh()->status;
+        if(str_contains((string)$r->header('Accept'),'text/html'))return redirect('/?payment_status='.urlencode($status).'&order_id='.urlencode($order->id),303);
+        return response()->json(['status'=>$status]);
     }
 }
