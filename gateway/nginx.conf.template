@@ -70,6 +70,7 @@ http {
         }
         location ~ ^/api/v[12]/(products|categories)/admin/ {
             auth_request /_validate;
+            limit_req zone=api burst=20 nodelay;
             proxy_pass http://product_service;
         }
         location ~ ^/api/v[12]/(products|categories)(/|$) {

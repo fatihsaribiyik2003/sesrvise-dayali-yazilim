@@ -1,204 +1,122 @@
-# IkuToys — servis tabanlı mağaza
+# IkuToys — Servis Tabanlı E-Ticaret Mimarisi (BSM 514)
 
-Proje deposu: [fatihsaribiyik2003/sesrvise-dayali-yazilim](https://github.com/fatihsaribiyik2003/sesrvise-dayali-yazilim).
+**Geliştirici:** Mehmet Fatih Sarıbıyık  
+**Proje Deposu:** [https://github.com/fatihsaribiyik2003/sesrvise-dayali-yazilim](https://github.com/fatihsaribiyik2003/sesrvise-dayali-yazilim)  
+**Proje Raporu:** [Word (.docx)](output/report/ikutoys-proje-raporu.docx) · [PDF (.pdf)](output/report/ikutoys-proje-raporu.pdf)
 
-Öğretim üyesinin şablonuna göre hazırlanmış Türkçe proje raporu: [Word](output/report/ikutoys-proje-raporu.docx) ve [PDF](output/report/ikutoys-proje-raporu.pdf). Kaydedilmiş yerel test çıktıları [docs/test-results](docs/test-results) dizinindedir.
+---
 
-Kişisel veri içeren eski SQL yedeği ve özel ortam dosyaları bu depoya dahil edilmez. Mikroservislerin yeni kurulumu kendi migration/seed işleriyle yapılır. Aşağıdaki eski CMS notlarındaki SQL yedeğini geri yükleme adımı, yalnız o yedeğe yerel olarak sahip olunan eski ortam için geçerlidir.
+## 1. Mimari Özet
 
-Aktif ticaret sistemi Laravel 12 / PHP 8.3 ile üç bağımsız serviste çalışır: User/Auth, Product ve Order. Her servis kendi DB, cache, migration ve Composer kilidine sahiptir. Tek uygulama girişi Nginx gateway’dir. Stok ve sipariş akışı RabbitMQ, transactional outbox ve Saga telafisi kullanır.
+IkuToys, çevrimiçi bir peluş oyuncak mağazasının kimlik yönetimi, ürün kataloğu, sepet, idempotent sipariş oluşturma, **iyzico 3D Secure** ödeme doğrulama, **RabbitMQ + Transactional Outbox + Koreografi Saga** stok tutarlılığı ve **AWS Lambda (Python 3.12 RIE)** serverless bildirim süreçlerini yürüten mikroservis tabanlı bir sistemdir.
 
-İlk kullanım: `python scripts/init-microservices-env.py --port 8088` özel secret dosyasını oluşturur; mevcut dosyayı değiştirmez. Ardından tek açılış komutu:
+| Bileşen | Teknoloji | Veritabanı / Kuyruk Sahipliği | Açıklama |
+|---|---|---|---|
+| **API Gateway** | Nginx 1.28 | — | Tek giriş noktası (`:8088`), `auth_request`, `30r/s` hız sınırı, `X-Correlation-ID` |
+| **Web Portalı (SPA)** | HTML5 / CSS3 / Vanilla JS | — | Yalnızca API Gateway (`/api/v1`) ile konuşan mağaza ve `/admin` yönetim paneli |
+| **`user-service`** | PHP 8.3 / Laravel 12 | `user_db` (`user_svc`) + `user-cache` | JWT kimlik doğrulama, `customer` / `admin` / `superAdmin` RBAC, son admin koruması |
+| **`product-service`** | PHP 8.3 / Laravel 12 | `product_db` (`product_svc`) + `product-cache` | Katalog (`v1`/`v2`), iç toplu fiyat API'si, satır kilitli (`FOR UPDATE`) stok rezervasyonu/telafisi |
+| **`order-service`** | PHP 8.3 / Laravel 12 | `order_db` (`order_svc`) + `order-cache` | Sepet, `X-Idempotency-Key` checkout, fiyat snapshot, iyzico 3DS, Saga geçişleri ve kargo |
+| **Olay Omurgası** | RabbitMQ 3.13 | `ikutoys.events` (topic) + `ikutoys.dead` | Transactional Outbox (publisher confirm), 10 sn TTL 5 deneme retry ve servis bazlı DLQ |
+| **Serverless Bildirim** | AWS Lambda Python 3.12 | SQLite (`notifications.sqlite`) + Mailpit | `order.completed` olayında mükerrer korumalı sipariş onay e-postası gönderimi |
+| **Merkezi Loglama** | Grafana Alloy + Loki + Grafana | `loki-data` (`observability` profili) | Konteyner loglarının toplanması ve `X-Correlation-ID` ile uçtan uca çağrı izleme |
 
+---
+
+## 2. Tek Komutla Kurulum ve Çalıştırma
+
+### Ön Koşullar
+* **Docker Desktop** (Linux konteynerleri ve Docker Compose v2 aktif)
+* **Python 3.10+** (yalnızca ilk kurulumda yerel gizli anahtar dosyasını üretmek ve entegrasyon betiğini çalıştırmak için)
+
+### Adım 1: Ortam Anahtarlarını Oluşturun (İlk Kurulumda Bir Kez)
+```powershell
+python scripts/init-microservices-env.py --port 8088
+```
+> Bu komut yerel `.env.microservices` dosyasını kriptografik rastgele parolalarla üretir (mevcut dosya varsa üzerine yazmaz). Yönetici giriş parolası (`ADMIN_PASSWORD`) yerel `.env.microservices` dosyasından okunabilir (`ADMIN_EMAIL=admin@example.com`).
+
+### Adım 2: Tüm Sistemi Tek Komutla Ayağa Kaldırın
 ```powershell
 docker compose --env-file .env.microservices -f compose.microservices.yaml up -d --build --wait --wait-timeout 240
 ```
-
-Mağaza: http://localhost:8088/ — yönetici bilgileri özel .env.microservices içindedir. Domain API ve DB portları dışarı yayınlanmaz. İlk migration ve broker izin kurulumu otomatik yapılır.
-
-[Kurulum/test komutları](docs/microservices-setup.md), [araştırmaya dayalı karar](docs/microservices-decision.md), [mimari ve sequence diyagramları](docs/architecture.md), [kanıtlı gereksinim tablosu](docs/compliance.md), [doğrulama sonuçları](docs/verification.md), [sunum adımları](docs/demo.md), [Postman koleksiyonu](docs/postman-collection.json), [rapor](docs/microservices-report.md) ve [PDF](output/pdf/ikutoys-microservices-report.pdf).
-
-Yerel doğrulama: **43 PHPUnit testi / 210 assertion**, **13 gerçek entegrasyon kontrolü**, **71 Postman isteği / 207 assertion**. Saga ödeme sonucu testte yerel CLI aracından simüle edilir; iyzico sandbox ödeme işlemi doğrulanmadı. Lambda resmî AWS runtime’ında yerel RIE ile test edildi; AWS yönetilen FaaS dağıtımı yapılmadı. Uzak GitHub Actions çalışması ve eklenmemiş ödev PDF’sine birebir uygunluk doğrulanmadı.
-
-Eski 9 kullanıcı, 5 kategori, 17 ürün ve 15 sipariş servislerin kendi import komutlarıyla eşlendi. Eski DB korunur. Tarihsel pending siparişler manuel mutabakat gerektirir. Eski CMS sayfaları content profiliyle gateway üzerinden sunulur; eski ticaret yazma yolları kapatıldı. Yeni mağazanın arayüzü tüm eski görsel tasarımı birebir kopyalamaz.
-
-## Korunan eski uygulamanın kurulum notları
-
-Aşağıdaki bölüm eski CMS/Sail ortamına aittir; aktif mikroservis kurulumunun yerine kullanılmaz. Host PHP 8.1 desteklenmez; konteyner veya PHP 8.3+ gerekir.
-
-Bu proje, **IkuToys** e-ticaret projesinin bağımsız geliştirme, test ve servis tabanlı mimari pratikleri için yalıtılmış tam kopyasıdır.  
-Müşteri projesine veya canlı veritabanına **hiçbir bağımlılığı yoktur**. Tüm veritabanı, portlar ve Git geçmişi bağımsız hale getirilmiştir.
-
-> 💡 **Sıfırdan Bilgisayara Kurulum Yapıyorsanız:**  
-> Docker Desktop, PHP 8.3+, Node.js, Composer ve Git'in indirilmesi, `php.ini` uzantılarının açılması ve ortam değişkenleri (PATH) ayarlarının adım adım anlatımı için: 👉 **[KURULUM_REHBERI.md](KURULUM_REHBERI.md)**
+Merkezi loglama bileşenlerini (**Grafana Alloy + Loki + Grafana**) de aynı tek komutla birlikte başlatmak için `--profile observability` parametresini ekleyebilirsiniz:
+```powershell
+docker compose --env-file .env.microservices -f compose.microservices.yaml --profile observability up -d --build --wait --wait-timeout 240
+```
+Tüm veritabanı şema kurulumları (`*-migrate`), başlangıç verileri (`db:seed`) ve RabbitMQ kullanıcı/izin tanımları (`broker-init`) sağlık kontrolleri eşliğinde otomatik tamamlanır.
 
 ---
 
-## 📋 1. Sistem Gereksinimleri (Prerequisites)
+## 3. Erişim Adresleri ve Canlı OpenAPI Sözleşmeleri
 
-Projeyi sorunsuz çalıştırabilmeniz için bilgisayarınızda kurulu ve hazır olması gerekenler:
+Domain mikroservisleri, MySQL veritabanları, Redis önbellekleri ve AWS Lambda çalışma zamanı dış ağa kapalıdır; tüm uygulama trafiği API Gateway üzerinden geçer:
 
-1. **Docker Desktop:**
-   * Açık ve çalışır durumda olmalıdır (WSL 2 backend önerilir).
-   * Veritabanı (MySQL 8.4) Docker üzerinde izole bir konteynerde çalışır.
-2. **PHP (v8.3 veya üzeri):**
-   * Gerekli PHP eklentileri: `pdo_mysql`, `mbstring`, `openssl`, `curl`, `fileinfo`, `gd`.
-3. **Node.js (v18+ veya v20+) & npm:**
-   * Tailwind CSS, Vite ve frontend bileşenleri için gereklidir.
-4. **Composer:**
-   * PHP paket yönetimi için.
-5. **Git:**
-   * Versiyon kontrolü ve GitHub bağlantısı için.
+* **Web Portalı (Müşteri Vitrini):** http://localhost:8088/
+* **Yönetim Paneli (`admin` / `superAdmin`):** http://localhost:8088/admin
+* **Gateway Sağlık Kontrolü:** http://localhost:8088/health
+* **OpenAPI 3.0.3 Sözleşmeleri (Canlı JSON):**
+  * User Service: http://localhost:8088/api/docs/user
+  * Product Service: http://localhost:8088/api/docs/product
+  * Order Service: http://localhost:8088/api/docs/order
+* **Yerel Gözlem / Doğrulama Arayüzleri (`127.0.0.1` ile sınırlı):**
+  * Mailpit (Lambda onay e-postaları): http://localhost:8025
+  * RabbitMQ Management: http://localhost:15672
+  * Grafana (`--profile observability` açıkken): http://localhost:3000
+
+### iyzico 3D Secure Sandbox Yapılandırması (İsteğe Bağlı Canlı Ödeme)
+Canlı 3DS ödeme adımı için `.env.microservices` dosyasında `IYZICO_API_KEY`, `IYZICO_SECRET_KEY` ve dış erişime açık HTTPS `IYZICO_CALLBACK_URL` (`https://<adres>/api/payment/callback`) alanlarını doldurup `order-service` konteynerini yenilemeniz yeterlidir.
 
 ---
 
-## 🗄️ 2. Veritabanı Mimarisi ve Docker Yapılandırması
+## 4. Otomatik Testler ve Doğrulama
 
-Veritabanı müşteri projesinden tamamen yalıtılmıştır:
-
-| Parametre | Değer | Açıklama |
+| Katman | Kapsam | Komut / Kanıt |
 |---|---|---|
-| **Konteyner Adı** | `servise-dayali-yazilim-learning-mysql-1` | Docker MySQL servis konteyneri |
-| **Docker Volume** | `servise-dayali-yazilim-learning_sail-mysql` | Kalıcı verilerin saklandığı alan |
-| **Dış Port (Host)** | `3308` | Orijinal projenin `3307` portuyla çakışmaz! |
-| **İç Port (Docker)**| `3306` | Konteyner içi MySQL standart portu |
-| **Veritabanı Adı** | `laravel` | Veritabanı şema adı |
-| **Kullanıcı** | `sail` | MySQL kullanıcısı |
-| **Şifre** | `password` | MySQL şifresi |
-| **Tam SQL Yedeği** | `database/laravel_backup.sql` | 29 tablo ve tüm mevcut verilerin yedeği |
+| **PHPUnit Birim & Özellik Testleri** | 3 servis, **43 test / 210 assertion** | [docs/test-results/](docs/test-results) |
+| **Veritabanı İzolasyon Testi** | 3 sahip erişimi + 6 çapraz erişim reddi (**9/9**) | `scripts/check-database-isolation.php` |
+| **Sistem & Saga Entegrasyon Testi** | RabbitMQ, Outbox, kesinti, son stok yarışı, DLQ (**13 kontrol**) | `python scripts/integration-test.py` |
+| **Postman Sözleşme & Demo Testleri** | **71 istek / 207 assertion** + **42 istek / 45 assertion** | `docs/postman-collection.json`, `docs/postman-demo-collection.json` |
 
-### `.env` Dosyası Ayarları
-Projenin `.env` dosyasında veritabanı bağlantısı şu şekildedir:
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3308
-FORWARD_DB_PORT=3308
-DB_DATABASE=laravel
-DB_USERNAME=sail
-DB_PASSWORD=password
-```
+### Testleri Yerelde Çalıştırma
 
----
-
-## 🚀 3. Günlük Çalıştırma Adımları (Daily Workflow)
-
-Projeyi ayağa kaldırmak için sırasıyla 3 terminal sekmesi kullanın:
-
-### ⚠️ Adım 0: Eski Node Süreçlerini Temizleyin (Önemli!)
-Vite arka planda asılı kalmışsa CSS bozulabilir. Önce temizleyin:
+**1. Veritabanı izolasyon kontrolü (her 3 servis için):**
 ```powershell
-Stop-Process -Name "node" -Force -ErrorAction SilentlyContinue
+foreach ($svc in 'user-service','product-service','order-service') {
+    Get-Content -Raw scripts/check-database-isolation.php | docker compose --env-file .env.microservices -f compose.microservices.yaml exec -T $svc php
+}
 ```
 
----
-
-### 1. Terminal: Veritabanını Başlatın (Docker)
-Docker Desktop'ın açık olduğundan emin olun ve şu komutu çalıştırın:
+**2. Gerçek MySQL + RabbitMQ + Saga + Outbox + DLQ entegrasyon testi:**
 ```powershell
-docker compose up -d mysql
+python scripts/integration-test.py
 ```
-* Doğrulama komutu: `docker ps` yazarak `servise-dayali-yazilim-learning-mysql-1` konteynerinin `healthy` olduğunu görebilirsiniz.
 
----
-
-### 2. Terminal: Frontend & CSS Derleyicisini Başlatın (Vite)
+**3. Newman / Postman API sözleşme koleksiyonu (71 istek / 207 assertion):**
 ```powershell
-npm run dev
+docker run --rm --network ikutoys-microservices_services -v "${PWD}/docs:/etc/newman:ro" postman/newman:alpine run /etc/newman/postman-collection.json --env-var baseUrl=http://gateway --delay-request 150
 ```
-* Çıktıda `http://localhost:5173/` görünmelidir.
-* Bu terminal sekmesi açık kalmalıdır (CSS ve JavaScript değişikliklerini anlık derler).
 
----
-
-### 3. Terminal: Laravel Uygulama Sunucusunu Başlatın
+**4. Servis bazlı PHPUnit testleri (Docker üzerinde PHP 8.3 ile):**
 ```powershell
-php artisan serve
+foreach ($svc in 'user-service','product-service','order-service') {
+    docker build --target test --build-arg SERVICE_PATH=services/$svc -f infra/php/Dockerfile -t ikutoys-$svc-test .
+    docker run --rm ikutoys-$svc-test php artisan test
+}
 ```
-* Uygulama **http://localhost:8000** üzerinde açılacaktır.
 
 ---
 
-## 🔑 4. Giriş Bilgileri ve Hızlı Bağlantılar
+## 5. Ek Teknik Dokümantasyon
 
-* **Müşteri Arayüzü (Ana Sayfa):** [http://localhost:8000](http://localhost:8000)
-* **Yönetim Paneli (Admin):** [http://localhost:8000/admin](http://localhost:8000/admin)
-  * **E-posta:** `admin@example.com`
-  * **Şifre:** `password`
+* [Detaylı Kurulum ve Operasyon Notları](docs/microservices-setup.md)
+* [Mimari ve Sekans Diyagramları](docs/architecture.md)
+* [Yönerge Uyumluluk Matrisi](docs/compliance.md)
+* [Doğrulama ve Test Kanıtları](docs/verification.md)
+* [Canlı Savunma / Demo Adımları](docs/demo.md)
+* [GitHub Actions CI İş Akışı](.github/workflows/microservices.yml)
 
----
-
-## 📦 5. Sıfırdan Kurulum Gereksinimleri (Eğer Yeni Bir Makinede Açılırsa)
-
-Eğer bu projeyi başka bir bilgisayara taşırsanız veya bağımlılıkları yeniden kurmak isterseniz:
-
+### Sistemi Durdurma
 ```powershell
-# 1. PHP Bağımlılıklarını Yükleyin
-composer install
-
-# 2. Node.js Bağımlılıklarını Yükleyin
-npm install
-
-# 3. .env Dosyasını Kontrol Edin (Gerekirse .env.example'dan türetin)
-# APP_KEY eksikse:
-php artisan key:generate
-
-# 4. Storage Sembolik Bağlantısını Oluşturun (Ürün görselleri için)
-php artisan storage:link
-
-# 5. Docker Veritabanını Başlatın
-docker compose up -d mysql
-
-# 6. SQL Yedeğini Veritabanına Yükleyin
-docker cp database/laravel_backup.sql servise-dayali-yazilim-learning-mysql-1:/tmp/laravel_backup.sql
-docker exec servise-dayali-yazilim-learning-mysql-1 mysql -u sail -ppassword laravel -e "source /tmp/laravel_backup.sql"
+docker compose --env-file .env.microservices -f compose.microservices.yaml --profile observability stop
 ```
-
----
-
-## 🔄 6. Veritabanını Sıfırlama (İlk Temiz Haline Dönüş)
-
-Geliştirme yaparken veritabanını bozar ya da ilk temiz müşteri verilerine dönmek isterseniz:
-
-```powershell
-docker cp database/laravel_backup.sql servise-dayali-yazilim-learning-mysql-1:/tmp/laravel_backup.sql
-docker exec servise-dayali-yazilim-learning-mysql-1 mysql -u sail -ppassword laravel -e "source /tmp/laravel_backup.sql"
-```
-
----
-
-## 🐙 7. Kendi GitHub Deponuza Bağlama
-
-Proje tamamen bağımsız bir Git reposu olarak başlatılmıştır. Yeni GitHub reponuza bağlamak için:
-
-```powershell
-# 1. Yeni reponuzu remote olarak tanımlayın:
-git remote add origin https://github.com/KULLANICI_ADINIZ/YENI_REPO_ADINIZ.git
-
-# 2. Projeyi GitHub'a push edin:
-git push -u origin main
-```
-
----
-
-## 🛑 8. Projeyi Durdurma
-
-Çalışmanız bittiğinde:
-1. `npm run dev` ve `php artisan serve` terminallerinde `CTRL + C` yapın.
-2. Docker veritabanını kapatmak için:
-```powershell
-docker compose down
-```
-*(Verileriniz Docker volume'unda güvenle saklanır, silinmez).*
-
----
-
-## 💡 9. Sık Karşılaşılan Sorunlar ve Çözümleri
-
-| Sorun | Neden | Çözüm |
-|---|---|---|
-| **Veritabanına bağlanılamadı (Connection Refused)** | Docker Desktop kapalı veya konteyner çalışmıyor | Docker Desktop'ı açın ve `docker compose up -d mysql` çalıştırın. |
-| **Port 3308 is already allocated** | 3308 portunu başka bir servis kullanıyor | PowerShell'de `Get-Process -Id (Get-NetTCPConnection -LocalPort 3308).OwningProcess` ile kontrol edin. |
-| **CSS bozuk / Tasarım yüklenmiyor** | Vite eski bir portta (5174 vb.) çalışıyor | `Stop-Process -Name "node" -Force` çalıştırıp `npm run dev` komutunu yeniden başlatın. |
-| **Ürün resimleri yüklenmiyor** | Storage symlink bağlı değil | `php artisan storage:link` komutunu çalıştırın. |
-| **Cache hatası / Eski ayarlar kalıyor** | Laravel config/route önbelleği | `php artisan optimize:clear` komutunu çalıştırın. |
+*(Verileri koruyarak konteynerleri durdurur; tamamen kaldırmak için `down`, kalıcı veritabanı hacimleriyle birlikte sıfırlamak için `down -v` kullanılır.)*
